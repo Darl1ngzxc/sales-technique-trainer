@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Выявление потребностей</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../customer-scene.css">
+</head>
+<body>
+    <div class="container practice-test">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <button class="back-btn" onclick="location.href='../index.html'" style="padding: 10px 20px; background: #f0f0f0; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 14px;">← Главная</button>
+            <h1 style="margin: 0; flex: 1; text-align: center;">Выявление потребностей</h1>
+            <div style="width: 100px;"></div>
+        </div>
+        <p class="instruction">Переместите фразу покупателя в нужную категорию потребности</p>
+
+        <div class="progress">
+            Вопрос <span id="current-question">1</span> из <span id="total-questions">12</span>
+        </div>
+
+        <div class="phrase-container customer-scene">
+            <div class="customer-speech">
+                <div class="phrase" id="current-phrase" draggable="true">
+                    Есть побочка?
+                </div>
+            </div>
+            <img class="customer-portrait" src="../man/Безымянный-Photoroom.png" alt="Покупатель аптеки" draggable="false">
+        </div>
+
+        <div class="categories">
+            <div class="category" data-category="Безопасность">
+                <h2>Безопасность</h2>
+                <div class="drop-zone"></div>
+            </div>
+            <div class="category" data-category="Эффективность">
+                <h2>Эффективность</h2>
+                <div class="drop-zone"></div>
+            </div>
+            <div class="category" data-category="Комфорт">
+                <h2>Комфорт</h2>
+                <div class="drop-zone"></div>
+            </div>
+        </div>
+
+        <div class="result-container" id="result-container" style="display: none;">
+            <h2>Тест завершен!</h2>
+            <p class="score">Ваш результат: <span id="score">0</span> из <span id="max-score">12</span></p>
+            <p class="percentage">Процент правильных ответов: <span id="percentage">0</span>%</p>
+            <button class="retry-button" onclick="location.reload()">Пройти еще раз</button>
+            <button class="retry-button" onclick="location.href='../index.html'" style="background: #f0f0f0; color: #333; margin-top: 10px;">Главное меню</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

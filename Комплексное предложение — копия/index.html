@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Комплексное предложение</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F1F5F9 url('apteka.png') center/cover no-repeat fixed;
+    color: #1E293B;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    
+    backdrop-filter: blur(2px);
+    z-index: -1;
+}
+
+.container {
+    max-width: 900px;
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+}
+
+header {
+    background: #F8FAFC;
+    padding: 16px 24px;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.back-btn {
+    background: transparent;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: #475569;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.back-btn:hover { background: #F1F5F9; border-color: #0EA5E9; }
+
+h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+
+.score-container { display: flex; align-items: baseline; gap: 6px; font-size: 18px; }
+.score-label { color: #64748B; font-size: 14px; }
+.score { font-size: 32px; font-weight: 700; color: #0EA5E9; font-variant-numeric: tabular-nums; }
+.score-max { color: #94A3B8; font-size: 18px; }
+
+.progress-bar { height: 4px; background: #E2E8F0; border-radius: 2px; overflow: hidden; }
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0EA5E9 0%, #38BDF8 100%);
+    width: 0%;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+main { padding: 24px; }
+
+.messages { display: flex; flex-direction: column; gap: 20px; margin-bottom: 32px; }
+
+.message { display: flex; gap: 12px; animation: slideIn 0.4s ease-out; }
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.message.customer  { justify-content: flex-start; }
+.message.pharmacist { justify-content: flex-end; }
+
+.message-bubble {
+    max-width: 75%;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.message.customer .message-bubble {
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+}
+
+.message.pharmacist .message-bubble {
+    background: #E0F2FE;
+    border: 1px solid #BAE6FD;
+}
+
+.message-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+    margin-bottom: 8px;
+}
+
+.customer .message-label { color: #64748B; }
+.pharmacist .message-label { color: #0EA5E9; text-align: right; }
+
+.options { display: flex; flex-direction: column; gap: 12px; }
+
+.option-btn {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 18px 24px;
+    color: #1E293B;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.05), rgba(56, 189, 248, 0.05));
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.option-btn:hover { border-color: #0EA5E9; transform: translateX(4px); box-shadow: 0 2px 8px rgba(14, 165, 233, 0.1); }
+.option-btn:hover::before { opacity: 1; }
+.option-btn:active { transform: translateX(2px); }
+
+.points-badge {
+    display: none;
+}
+
+.result-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(248, 250, 252, 0.95);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.result-screen.show { display: flex; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.result-content {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 48px;
+    max-width: 500px;
+    text-align: center;
+    animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.result-content h2 { font-size: 32px; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.02em; color: #1E293B; }
+.result-content p { font-size: 16px; color: #64748B; line-height: 1.6; margin-bottom: 32px; }
+
+.result-score {
+    font-size: 64px;
+    font-weight: 800;
+    color: #0EA5E9;
+    margin-bottom: 32px;
+    font-variant-numeric: tabular-nums;
+}
+
+.result-content.success h2 { color: #0EA5E9; }
+.result-content.failure h2 { color: #F97316; }
+
+.restart-btn, .menu-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin: 0 8px;
+}
+
+.restart-btn { background: #0EA5E9; color: #FFFFFF; }
+.restart-btn:hover { background: #0284C7; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(14, 165, 233, 0.3); }
+
+.menu-btn { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+.menu-btn:hover { background: #E2E8F0; border-color: #0EA5E9; }
+
+.restart-btn:active, .menu-btn:active { transform: translateY(0); }
+
+@media (max-width: 768px) {
+    .container { border-radius: 0; }
+    header { padding: 20px 24px; }
+    h1 { font-size: 18px; }
+    .header-content { flex-wrap: wrap; gap: 12px; }
+    main { padding: 24px; }
+    .message-bubble { max-width: 85%; }
+    .result-content { padding: 32px 24px; }
+    .restart-btn { display: block; width: 100%; margin: 8px 0; }
+}
+</style>
+<link rel="stylesheet" href="../customer-scene.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-content">
+            <div style="display: flex; gap: 8px;">
+                <button class="back-btn" onclick="location.href='../index.html'">← Главная</button>
+                <button class="back-btn" onclick="restartTest()">Заново</button>
+            </div>
+            <h1>Комплексное предложение</h1>
+            <div class="score-container">
+                <span class="score-label">Баллы:</span>
+                <span class="score" id="score">0</span>
+                <span class="score-max" id="score-max">/ 12</span>
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+    </header>
+
+    <main>
+        <div class="customer-scene">
+            <div class="messages" id="messages"></div>
+            <img class="customer-portrait" src="../man/man_nobg.png" alt="Покупатель аптеки" draggable="false">
+        </div>
+        <div class="options" id="options"></div>
+    </main>
+</div>
+
+<div class="result-screen" id="result-screen">
+    <div class="result-content" id="result-content">
+        <h2 id="result-title"></h2>
+        <p id="result-message"></p>
+        <div class="result-score"><span id="final-score"></span></div>
+        <button class="restart-btn" onclick="restartTest()">Пройти заново</button>
+        <button class="menu-btn" onclick="location.href='../index.html'">Главное меню</button>
+    </div>
+</div>
+
+<script>
+// Тест: Техника продаж (диалоговое дерево)
+const MAX_SCORE = 12;
+
+const dialogTree = {
+    start: {
+        customer: "Добрый день. Дайте, пожалуйста, Фарингосепт",
+        options: [
+            { text: "Добрый день. Вам обычный или со вкусом лимона?", points: 0, next: "t2_1" },
+            { text: "Добрый день. Вы себе приобретаете?", points: 3, next: "t2_1_3" },
+            { text: "Добрый день. А что беспокоит?", points: 2, next: "t2_3" }
+        ]
+    },
+
+    // Ветка 1 (с лимоном)
+    t2_1: {
+        customer: "С лимоном.",
+        options: [
+            { text: "Цена Фарингосепта 210 рублей, что-то еще?", points: 1, next: "t2_1_1" },
+            { text: "Вам 10 или 20 таблеток?", points: 1, next: "t2_1_2" },
+            { text: "Для себя берете?", points: 3, next: "t2_1_3" }
+        ]
+    },
+
+    t2_1_1: {
+        customer: "Нет, больше ничего не нужно.",
+        options: [{ text: "Хорошо, вот ваш Фарингосепт. С вас 210 рублей.", points: 0, next: "end" }]
+    },
+
+    t2_1_2: {
+        customer: "Давайте 10.",
+        options: [
+            { text: "Вам 10 не хватит, лучше 20", points: 1, next: "t2_1_2_1" },
+            { text: "Вы уже чем-то начали лечиться?", points: 3, next: "t2_1_2_2" },
+            { text: "Вас только горло беспокоит?", points: 2, next: "t2_1_2_3" }
+        ]
+    },
+
+    t2_1_2_1: {
+        customer: "Мне маленькой хватит.",
+        options: [
+            { text: "Еще что-то болит?", points: 2, next: "end" },
+            { text: "Расскажите, а что еще Вас беспокоит?", points: 3, next: "end" },
+            { text: "150 рублей, у Вас карта или наличные?", points: 0, next: "end" }
+        ]
+    },
+
+    t2_1_2_2: {
+        customer: "Нет, пока ничего. Думала, что пройдет, но глотать стало больнее.",
+        options: [
+            { text: "А давно горло болит?", points: 2, next: "t2_1_2_2_1" },
+            { text: "Кроме боли при глотании что еще Вас беспокоит?", points: 3, next: "t2_1_2_2_2" },
+            { text: "Фарингосепт подойдет. Вам с каким вкусом?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_2_2_1: {
+        customer: "Дня три.",
+        options: [
+            { text: "Какие еще симптомы Вас беспокоят?", points: 3, next: "end" },
+            { text: "Что-то еще беспокоит?", points: 2, next: "end" },
+            { text: "Что-то кроме Фарингосепта надо?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_2_2_2: {
+        customer: "Еще першит.",
+        options: [
+            { text: "Температура не поднималась за это время?", points: 2, next: "end" },
+            { text: "Может еще что-то нужно?", points: 1, next: "end" },
+            { text: "Расскажите подробнее про ваше общее состояние.", points: 3, next: "end" }
+        ]
+    },
+
+    t2_1_2_3: {
+        customer: "Пока только горло.",
+        options: [
+            { text: "А как часто у Вас болит горло?", points: 3, next: "end" },
+            { text: "Почему выбрали Фарингосепт?", points: 2, next: "end" },
+            { text: "Только фарингосепт нужен?", points: 1, next: "end" }
+        ]
+    },
+
+    // Ветка 1.3 (для себя)
+    t2_1_3: {
+        customer: "Да, себе.",
+        options: [
+            { text: "Расскажите подробнее, как проявляется дискомфорт в горле?", points: 3, next: "t2_1_3_1" },
+            { text: "Вам обычный или с лимоном?", points: 0, next: "end" },
+            { text: "Что-то уже принимали?", points: 2, next: "t2_1_3_3" }
+        ]
+    },
+
+    t2_1_3_1: {
+        customer: "Першение и сильная боль при глотании.",
+        options: [
+            { text: "Как давно это беспокоит?", points: 3, next: "t2_1_3_1_1" },
+            { text: "Вам только Фарингосепт?", points: 1, next: "end" },
+            { text: "Температура поднималась?", points: 2, next: "t2_1_3_1_3" }
+        ]
+    },
+
+    t2_1_3_1_1: {
+        customer: "Пару дней.",
+        options: [
+            { text: "Какие-то еще симптомы беспокоят? Температура, насморк, кашель?", points: 3, next: "t2_1_3_1_1_1" },
+            { text: "Беспокоит только горло?", points: 2, next: "t2_1_3_1_1_2" },
+            { text: "Вам только Фарингосепт?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_3_1_1_1: {
+        customer: "Пока только горло.",
+        options: [
+            { text: "А как часто у Вас болит горло?", points: 3, next: "end" },
+            { text: "Почему выбрали Фарингосепт?", points: 2, next: "end" },
+            { text: "Только Фарингосепт нужен?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_3_1_1_2: {
+        customer: "Общая слабость, и, кажется, начинается насморк.",
+        options: [
+            { text: "Какие-то препараты начали принимать?", points: 2, next: "end" },
+            { text: "А у Вас такие симптомы часто бывают?", points: 3, next: "end" },
+            { text: "Дома есть какие-то лекарства?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_3_1_3: {
+        customer: "Да вроде нет.",
+        options: [
+            { text: "Давно началось?", points: 2, next: "end" },
+            { text: "Расскажите, а что еще вас беспокоит?", points: 3, next: "end" },
+            { text: "Что еще вам будет нужно?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_3_3: {
+        customer: "Нет, пока ничего.",
+        options: [
+            { text: "А давно горло болит?", points: 2, next: "t2_1_3_3_1" },
+            { text: "Кроме боли при глотании что еще Вас беспокоит?", points: 3, next: "t2_1_3_3_2" },
+            { text: "Фарингосепт подойдет. Вам с каким вкусом?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_3_3_1: {
+        customer: "Дня три.",
+        options: [
+            { text: "Какие еще симптомы Вас беспокоят?", points: 3, next: "end" },
+            { text: "Что-то еще беспокоит?", points: 2, next: "end" },
+            { text: "Что-то кроме Фарингосепта надо?", points: 1, next: "end" }
+        ]
+    },
+
+    t2_1_3_3_2: {
+        customer: "Еще першит.",
+        options: [
+            { text: "Температура не поднималась за это время?", points: 2, next: "end" },
+            { text: "Может еще что-то нужно?", points: 1, next: "end" },
+            { text: "Расскажите подробнее про ваше общее состояние.", points: 3, next: "end" }
+        ]
+    },
+
+    // Ветка 3 (горло болит)
+    t2_3: {
+        customer: "Горло болит.",
+        options: [
+            { text: "Вас больше беспокоит першение или боль при глотании?", points: 3, next: "t2_3_1" },
+            { text: "Вам 10 или 20 таблеток?", points: 1, next: "t2_1_2" },
+            { text: "Как долго болит?", points: 2, next: "t2_1_3_1_1" }
+        ]
+    },
+
+    t2_3_1: {
+        customer: "Глотать не могу, даже пить больно.",
+        options: [
+            { text: "Когда это началось?", points: 3, next: "t2_1_3_1_1" },
+            { text: "Вы уже принимали Фарингосепт?", points: 2, next: "t2_3_1_2" },
+            { text: "Вы уверены, что он вам поможет?", points: 0, next: "t2_3_1_3" }
+        ]
+    },
+
+    t2_3_1_2: {
+        customer: "Да, пробовала, мне понравилось.",
+        options: [
+            { text: "Какие еще симптомы присутствуют?", points: 3, next: "end" },
+            { text: "Да, хороший препарат, с Вас 150 рублей.", points: 1, next: "end" },
+            { text: "Да, хороший препарат, могу я предложить Вам что-то другое?", points: 2, next: "end" }
+        ]
+    },
+
+    t2_3_1_3: {
+        customer: "Наверное мне лучше пойти в другую аптеку.",
+        options: [{ text: "Хорошо, всего доброго.", points: 0, next: "end" }]
+    },
+
+    end: { isEnd: true }
+};
+
+// ---------- Движок ----------
+
+let currentNode = null;
+let score = 0;
+let maxPossible = 0;
+let answered = 0;
+let history = [];
+
+const messagesEl = document.getElementById('messages');
+const optionsEl = document.getElementById('options');
+const scoreEl = document.getElementById('score');
+const progressEl = document.getElementById('progress');
+
+document.getElementById('score-max').textContent = '/ ' + MAX_SCORE;
+
+function addMessage(role, text) {
+    const row = document.createElement('div');
+    row.className = 'message ' + role;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+
+    const label = document.createElement('div');
+    label.className = 'message-label';
+    label.textContent = role === 'customer' ? 'Покупатель' : 'Фармацевт';
+
+    const body = document.createElement('div');
+    body.textContent = text;
+
+    bubble.appendChild(label);
+    bubble.appendChild(body);
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function calculateMax(nodeKey, seen) {
+    seen = seen || new Set();
+    if (seen.has(nodeKey)) return 0;
+    seen.add(nodeKey);
+
+    const node = dialogTree[nodeKey];
+    if (!node || node.isEnd) return 0;
+
+    let best = 0;
+    node.options.forEach(function (opt) {
+        const sub = opt.points + calculateMax(opt.next, seen);
+        if (sub > best) best = sub;
+    });
+    return best;
+}
+
+function renderOptions(node) {
+    optionsEl.innerHTML = '';
+
+    node.options.forEach(function (opt, i) {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = escapeHtml(opt.text) +
+            '<span class="points-badge">' + (opt.points > 0 ? '+' + opt.points : '0') + '</span>';
+
+        btn.addEventListener('click', function () {
+            selectOption(opt);
+        });
+
+        optionsEl.appendChild(btn);
+        maxPossible += opt.points;
+        answered++;
+        updateProgress();
+    });
+}
+
+function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function selectOption(opt) {
+    addMessage('pharmacist', opt.text);
+    score += opt.points;
+    scoreEl.textContent = score;
+    history.push(opt);
+
+    optionsEl.innerHTML = '';
+
+    const nextNode = dialogTree[opt.next];
+
+    if (!nextNode || nextNode.isEnd) {
+        showResult();
+        return;
+    }
+
+    setTimeout(function () {
+        addMessage('customer', nextNode.customer);
+        renderOptions(nextNode);
+    }, 350);
+}
+
+function updateProgress() {
+    const pct = Math.min(100, (score / MAX_SCORE) * 100);
+    progressEl.style.width = pct + '%';
+}
+
+function showResult() {
+    const screen = document.getElementById('result-screen');
+    const content = document.getElementById('result-content');
+    const title = document.getElementById('result-title');
+    const message = document.getElementById('result-message');
+
+    const percent = MAX_SCORE ? Math.round((score / MAX_SCORE) * 100) : 0;
+
+    content.className = 'result-content ' + (percent >= 70 ? 'success' : 'failure');
+    title.textContent = percent >= 70 ? 'Отличная работа!' : 'Есть над чем поработать';
+    message.textContent = percent >= 70
+        ? 'Вы выстроили полноценный диалог: выяснили потребности, уточнили симптомы и предложили комплексное решение.'
+        : 'Старайтесь задавать уточняющие вопросы о симптомах и длительности проблемы, прежде чем предлагать препарат.';
+    document.getElementById('final-score').textContent = score + ' / ' + MAX_SCORE;
+
+    screen.classList.add('show');
+}
+
+function startTest() {
+    currentNode = dialogTree.start;
+    addMessage('customer', currentNode.customer);
+    renderOptions(currentNode);
+}
+
+function restartTest() {
+    document.getElementById('result-screen').classList.remove('show');
+    messagesEl.innerHTML = '';
+    optionsEl.innerHTML = '';
+    score = 0;
+    maxPossible = 0;
+    answered = 0;
+    history = [];
+    scoreEl.textContent = '0';
+    progressEl.style.width = '0%';
+    startTest();
+}
+
+restartTest();
+</script>
+</body>
+</html>

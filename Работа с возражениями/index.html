@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Работа с возражениями</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../customer-scene.css">
+</head>
+<body>
+    <div class="container practice-test">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <button class="back-btn" onclick="location.href='../index.html'" style="padding: 10px 20px; background: #f0f0f0; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 14px;">← Главная</button>
+            <h1 style="margin: 0; flex: 1; text-align: center;">Работа с возражениями</h1>
+            <div style="width: 100px;"></div>
+        </div>
+
+        <div class="progress">
+            Вопрос <span id="current-question">1</span> из <span id="total-questions">4</span>
+        </div>
+
+        <div class="customer-phrase-container customer-scene">
+            <div class="customer-speech">
+                <h3 class="label">Фраза покупателя:</h3>
+                <div class="customer-phrase" id="customer-phrase">
+                    Да, нет, мне наверное, не надо.
+                </div>
+            </div>
+            <div class="customer-portrait-crop">
+                <img class="customer-portrait" src="../man/Снимок экрана 2026-11-02 132223-Photoroom.png" alt="Покупатель аптеки со скрещёнными руками" draggable="false">
+            </div>
+        </div>
+
+        <div class="answer-zone-container">
+            <h3 class="label">Ваш ответ:</h3>
+            <div class="answer-drop-zone" id="answer-zone">
+                <span class="placeholder">Перетащите сюда правильный ответ</span>
+            </div>
+        </div>
+
+        <div class="answer-options">
+            <h3 class="label">Варианты ответов:</h3>
+            <div class="options-grid" id="options-grid">
+                <div class="option" draggable="true" data-option="0">
+                    Да, может показаться, что это лишнее.
+                </div>
+                <div class="option" draggable="true" data-option="1">
+                    Хорошо, Вы, конечно, сами смотрите, Вам решать.
+                </div>
+                <div class="option" draggable="true" data-option="2">
+                    Понимаю Ваше сомнение.
+                </div>
+            </div>
+        </div>
+
+        <div class="result-container" id="result-container" style="display: none;">
+            <h2>Тест завершен!</h2>
+            <p class="score">Набрано баллов: <span id="score">0</span> из <span id="max-score">4</span></p>
+            <button class="retry-button" onclick="location.reload()">Пройти еще раз</button>
+            <button class="retry-button" onclick="location.href='../index.html'" style="background: #f0f0f0; color: #333; margin-top: 10px;">Главное меню</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
